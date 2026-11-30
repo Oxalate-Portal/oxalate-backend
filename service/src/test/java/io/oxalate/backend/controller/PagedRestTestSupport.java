@@ -20,6 +20,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -184,6 +185,20 @@ public abstract class PagedRestTestSupport extends AbstractIntegrationTest {
                 @Override
                 public String getContentType() {
                     return MediaType.APPLICATION_JSON_VALUE;
+                }
+
+                @Override
+                public String getHeader(String name) {
+                    return "Content-Type".equalsIgnoreCase(name)
+                            ? MediaType.APPLICATION_JSON_VALUE :
+                            super.getHeader(name);
+                }
+
+                @Override
+                public java.util.Enumeration<String> getHeaders(String name) {
+                    return "Content-Type".equalsIgnoreCase(name)
+                            ? Collections.enumeration(List.of(MediaType.APPLICATION_JSON_VALUE)) :
+                            super.getHeaders(name);
                 }
 
                 @Override

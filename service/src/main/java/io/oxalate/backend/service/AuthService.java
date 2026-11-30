@@ -1,8 +1,5 @@
 package io.oxalate.backend.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import static io.oxalate.backend.api.AuditLevelEnum.ERROR;
 import static io.oxalate.backend.api.AuditLevelEnum.INFO;
 import static io.oxalate.backend.api.AuditLevelEnum.WARN;
@@ -97,6 +94,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.util.UriComponentsBuilder;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -111,7 +112,8 @@ public class AuthService {
     private final EmailService emailService;
     private final JwtUtils jwtUtils;
     private final LoginAttemptService loginAttemptService;
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final ObjectMapper OBJECT_MAPPER = JsonMapper.builder()
+                                                                .build();
     private static final String EMAIL_CHANGE_ATTEMPT_KEY_PREFIX = "email-change:";
 
     @Value("${oxalate.app.jwt-expiration}")
@@ -653,7 +655,7 @@ public class AuthService {
 
         try {
             return OBJECT_MAPPER.writeValueAsString(payload);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("Failed to create email-change token payload", e);
             return null;
         }
@@ -672,7 +674,7 @@ public class AuthService {
                     null :
                     email.trim()
                          .toLowerCase(Locale.ROOT);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("Failed to parse email-change token payload", e);
             return null;
         }
